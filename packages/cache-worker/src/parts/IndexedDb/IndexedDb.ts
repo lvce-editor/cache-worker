@@ -1,10 +1,6 @@
 import { openDB } from 'idb'
 
 type DatabaseKey = string | number | Readonly<Date> | Readonly<ArrayBuffer> | Readonly<ArrayBufferView<ArrayBuffer>> | readonly DatabaseKey[]
-type DatabaseUpgrade = Readonly<{
-  objectStoreNames: Readonly<Pick<DOMStringList, 'contains'>>
-  createObjectStore: (name: string) => unknown
-}>
 
 const cloneDatabaseKey = (
   // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types -- IndexedDB accepts mutable binary values; clone keys before handing them to the browser API.
@@ -21,6 +17,10 @@ const closeDatabaseWhenOpened = async (opening: Readonly<Promise<Awaited<ReturnT
 }
 
 const openDatabase = async (name: string): Promise<Awaited<ReturnType<typeof openDB>>> => {
+  type DatabaseUpgrade = Readonly<{
+    objectStoreNames: Readonly<Pick<DOMStringList, 'contains'>>
+    createObjectStore: (name: string) => unknown
+  }>
   if (typeof indexedDB === 'undefined') {
     throw new Error('IndexedDB is not available in this context')
   }

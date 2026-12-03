@@ -49,6 +49,7 @@ const getCache = async (cacheName: string, bucketName: string, bucketOptions: Re
 export const getCacheStorageItem = async (
   // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types -- Keep the Cache API's Request and URL inputs intact.
   request: CacheRequest,
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- Keep the positional cache worker command protocol compatible with existing clients.
   cacheName = 'lvce-cache',
   bucketName = '',
   bucketOptions: Readonly<StorageBucketOptions> = {},
@@ -71,6 +72,7 @@ export const setCacheStorageItem = async (
   request: CacheRequest,
   // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types -- Preserve the complete set of inputs accepted by the Response constructor.
   value: BodyInit,
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- Keep the positional cache worker command protocol compatible with existing clients.
   cacheName = 'lvce-cache',
   headers: Readonly<CacheHeaders> = {},
   bucketName = '',
@@ -90,10 +92,14 @@ export const setCacheStorageItem = async (
   }
 }
 
-/** Returns a parsed JSON value wrapped to distinguish a cached `null` from a cache miss. */
+/**
+Returns a parsed JSON value wrapped to distinguish a cached `null` from a cache miss.
+*/
+
 export const getCacheStorageJsonItem = async (
   // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types -- Keep the Cache API's Request and URL inputs intact.
   request: CacheRequest,
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- Keep the positional cache worker command protocol compatible with existing clients.
   cacheName = 'lvce-cache',
   bucketName = '',
   bucketOptions: Readonly<StorageBucketOptions> = {},
@@ -105,11 +111,15 @@ export const getCacheStorageJsonItem = async (
   return { value: JSON.parse(new TextDecoder().decode(item.body)) as unknown }
 }
 
-/** Serializes a JSON value before storing it, using the same write-error result as the raw API. */
+/**
+Serializes a JSON value before storing it, using the same write-error result as the raw API.
+*/
+
 export const setCacheStorageJsonItem = async (
   // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types -- Keep the Cache API's Request and URL inputs intact.
   request: CacheRequest,
   value: unknown,
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- Keep the positional cache worker command protocol compatible with existing clients.
   cacheName = 'lvce-cache',
   bucketName = '',
   bucketOptions: Readonly<StorageBucketOptions> = {},
@@ -136,6 +146,7 @@ export const setCacheStorageJsonItem = async (
 export const removeCacheStorageItem = async (
   // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types -- Keep the Cache API's Request and URL inputs intact.
   request: CacheRequest,
+  // eslint-disable-next-line unicorn/prefer-options-parameter -- Keep the positional cache worker command protocol compatible with existing clients.
   cacheName = 'lvce-cache',
   bucketName = '',
   bucketOptions: Readonly<StorageBucketOptions> = {},
