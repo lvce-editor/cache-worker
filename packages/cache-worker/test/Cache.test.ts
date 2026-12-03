@@ -2,12 +2,6 @@ import { expect, test } from '@jest/globals'
 import type { StorageBucketOptions } from '../src/parts/Cache/Cache.ts'
 import * as Cache from '../src/parts/Cache/Cache.ts'
 
-type CacheStub = {
-  match: (request: string) => Promise<Readonly<Response> | undefined>
-  // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types -- Cache.put receives a native Response value.
-  put: (request: string, response: Readonly<Response>) => Promise<void>
-}
-
 const withGlobals = async (values: Readonly<Record<string, unknown>>, fn: () => Promise<void>): Promise<void> => {
   const descriptors = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries(values)) {
@@ -28,6 +22,11 @@ const withGlobals = async (values: Readonly<Record<string, unknown>>, fn: () => 
 }
 
 test('cache items preserve binary bodies and headers in the selected storage bucket', async (): Promise<void> => {
+  type CacheStub = {
+    match: (request: string) => Promise<Readonly<Response> | undefined>
+    // eslint-disable-next-line @typescript-eslint/prefer-readonly-parameter-types -- Cache.put receives a native Response value.
+    put: (request: string, response: Readonly<Response>) => Promise<void>
+  }
   const records = new Map<string, Map<string, Readonly<Response>>>()
   const opened: Array<{ bucketName: string; options: Readonly<StorageBucketOptions> }> = []
   const navigator = {

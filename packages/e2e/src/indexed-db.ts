@@ -16,8 +16,6 @@ export const test = async (): Promise<void> => {
   await database.put('file-handles', { name: 'existing-value' }, 'existing-key')
   database.close()
   const cacheWorker = await ModuleWorkerRpcParent.create({ commandMap: {}, url: new URL('assets/cacheWorkerMain.js', import.meta.url).href })
-  let root: FileSystemDirectoryHandle | undefined
-  let handleName: string | undefined
   try {
     const existingValue = await cacheWorker.invoke('IndexedDb.getIndexedDbFileHandle', 'existing-key', databaseName)
     assertEqual(existingValue, { name: 'existing-value' }, 'IndexedDB should preserve existing database records')
@@ -28,17 +26,21 @@ export const test = async (): Promise<void> => {
       assertEqual(result, { name: 'cloneable-value' }, 'IndexedDB should preserve structured-cloneable values')
       return
     }
-    root = await navigator.storage.getDirectory()
-    handleName = `handle-${crypto.randomUUID()}`
+    const root = await navigator.storage.getDirectory()
+    const handleName = `handle-${crypto.randomUUID()}`
     const handle = await root.getFileHandle(handleName, { create: true })
-    await cacheWorker.invoke('IndexedDb.addIndexedDbFileHandle', 'file', handle, databaseName)
-    const restored = (await cacheWorker.invoke('IndexedDb.getIndexedDbFileHandle', 'file', databaseName)) as FileSystemFileHandle
-    assertEqual(await restored.isSameEntry(handle), true, 'IndexedDB should restore the same file handle')
-  } finally {
-    await cacheWorker.dispose()
-    await deleteDatabase(databaseName)
-    if (root && handleName) {
+    try {
+      await cacheWorker.invoke('IndexedDb.addIndexedDbFileHandle', 'file', handle, databaseName)
+      const restored = (await cacheWorker.invoke('IndexedDb.getIndexedDbFileHandle', 'file', databaseName)) as FileSystemFileHandle
+      assertEqual(await restored.isSameEntry(handle), true, 'IndexedDB should restore the same file handle')
+    } finally {
       await root.removeEntry(handleName)
+    }
+  } finally {
+    try {
+      await cacheWorker.dispose()
+    } finally {
+      await deleteDatabase(databaseName)
     }
   }
 }

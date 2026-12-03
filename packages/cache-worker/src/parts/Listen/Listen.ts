@@ -14,11 +14,13 @@ export const handleMessagePort = async (messagePort: MessagePort): Promise<void>
 }
 
 export const handleExtensionMessagePort = async (messagePort: MessagePort, extensionId: string): Promise<void> => {
+  type ExecuteExtensionCacheCommand = (command: string, ...args: readonly unknown[]) => Promise<unknown>
+  type ExtensionCacheCommand = (key: string, value: Blob, headers?: Readonly<Record<string, string>>) => Promise<unknown>
   if (typeof extensionId !== 'string' || extensionId.length === 0) {
     throw new TypeError('extensionId must be a non-empty string')
   }
   const cacheName = `lvce-extension-${extensionId}`
-  const extensionCommands = new Map<string, (...args: readonly any[]) => any>([
+  const extensionCommands = new Map<string, ExtensionCacheCommand>([
     ['ExtensionsCache.getCacheStorageItem', (key: string): ReturnType<typeof Cache.getCacheStorageItem> => Cache.getCacheStorageItem(key, cacheName)],
     [
       'ExtensionsCache.removeCacheStorageItem',
@@ -33,15 +35,16 @@ export const handleExtensionMessagePort = async (messagePort: MessagePort, exten
   const rpc = (await MessagePortRpcClient.create({
     commandMap: {},
     messagePort,
-  })) as Rpc & { readonly ipc: { execute: (command: string, ...args: readonly any[]) => Promise<any> } }
+  })) as Rpc & { readonly ipc: { execute: ExecuteExtensionCacheCommand } }
   // MessagePortRpcClient registers command handlers process-wide; bind each
   // extension's namespace to this port so multiple extensions cannot replace it.
-  rpc.ipc.execute = async (command: string, ...args: readonly any[]): Promise<any> => {
+  rpc.ipc.execute = async (command: string, ...args: readonly unknown[]): Promise<unknown> => {
     const handler = extensionCommands.get(command)
     if (!handler) {
       throw new Error(`Unsupported extension cache command: ${command}`)
     }
-    return handler(...args)
+    const execute = handler as (...params: readonly unknown[]) => Promise<unknown>
+    return execute(...args)
   }
   messagePort.addEventListener(
     'close',

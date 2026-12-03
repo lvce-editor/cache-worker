@@ -10,7 +10,7 @@ const getRoot = async (): Promise<FileSystemDirectoryHandle> => {
 }
 
 const validateName = (name: string): void => {
-  if (typeof name !== 'string' || name.length === 0 || name === '.' || name === '..' || /[/\\]/.test(name)) {
+  if (typeof name !== 'string' || name === '.' || name === '..' || name.length === 0 || /[/\\]/.test(name)) {
     throw new TypeError('OPFS filename must be a non-empty single path component')
   }
 }
