@@ -1,3 +1,3 @@
-import * as Listen from './parts/Listen/Listen.ts'
+import * as Main from './parts/Main/Main.ts'
 
-await Listen.listen()
+Main.main()
