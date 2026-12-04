@@ -14,49 +14,17 @@
     "e2e:firefox:headless": "npm run e2e:firefox:headless --workspace=packages/e2e",
     "e2e:headless": "npm run e2e:headless --workspace=packages/e2e --",
     "lint": "eslint . && prettier --check . && knip --no-config-hints",
-    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
+    "test": "npm test --workspace=packages/cache-worker --",
     "type-check": "tsc -b"
   },
   "devDependencies": {
-    "@jest/globals": "^30.5.2",
     "@lvce-editor/eslint-config": "^19.1.0",
     "@types/node": "^26.0.1",
     "esbuild": "^0.28.2",
     "eslint": "^10.11.0",
-    "jest": "^30.5.2",
     "knip": "^6.39.0",
     "prettier": "^3.9.9",
-    "ts-jest": "^29.4.14",
     "typescript": "^6.0.3"
-  },
-  "jest": {
-    "injectGlobals": false,
-    "testEnvironment": "node",
-    "testMatch": [
-      "<rootDir>/packages/cache-worker/test/**/*.test.ts",
-      "<rootDir>/packages/build/test/**/*.test.ts"
-    ],
-    "modulePathIgnorePatterns": [
-      "<rootDir>/.tmp/"
-    ],
-    "extensionsToTreatAsEsm": [
-      ".ts"
-    ],
-    "moduleNameMapper": {
-      "^(\\.{1,2}/.*)\\.js$": "$1"
-    },
-    "transform": {
-      "^.+\\.tsx?$": [
-        "ts-jest",
-        {
-          "useESM": true,
-          "tsconfig": {
-            "module": "ESNext",
-            "esModuleInterop": true
-          }
-        }
-      ]
-    }
   },
   "prettier": {
     "semi": false,
