@@ -1,7 +1,7 @@
 export const test = async (): Promise<void> => {
   const { assertEqual, ModuleWorkerRpcParent } = await import('./_helpers.ts')
   const cacheWorker = await ModuleWorkerRpcParent.create({ commandMap: {}, url: new URL('assets/cacheWorkerMain.js', import.meta.url).href })
-  const name = `cache-worker-${crypto.randomUUID()}.txt`
+  const name = 'cache-worker-e2e-opfs.txt'
   let text
   let traversalRejected = false
   try {

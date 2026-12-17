@@ -1,7 +1,7 @@
 export const test = async (): Promise<void> => {
   const { assertEqual, ModuleWorkerRpcParent } = await import('./_helpers.ts')
-  const cacheName = `cache-worker-${crypto.randomUUID()}`
-  const key = `/cache-worker/${crypto.randomUUID()}`
+  const cacheName = 'cache-worker-e2e-cache-storage'
+  const key = '/cache-worker/e2e-cache-storage'
   const jsonKey = `${key}/json`
   const jsonValue = { labels: ['café ☕', 'LVCE'], nested: [1, true, null] }
   const bytes = Uint8Array.of(0, 255, 128, 65)

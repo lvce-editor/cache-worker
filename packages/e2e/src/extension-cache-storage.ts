@@ -1,9 +1,9 @@
 export const test = async (): Promise<void> => {
   const { MessagePortRpcParent } = await import('@lvce-editor/rpc')
   const { assertEqual, ModuleWorkerRpcParent } = await import('./_helpers.ts')
-  const firstExtension = `test-${crypto.randomUUID()}`
-  const secondExtension = `test-${crypto.randomUUID()}`
-  const regularCacheName = `test-${crypto.randomUUID()}`
+  const firstExtension = 'test-e2e-extension-cache-storage-first'
+  const secondExtension = 'test-e2e-extension-cache-storage-second'
+  const regularCacheName = 'test-e2e-extension-cache-storage-regular'
   const key = 'same-item-key'
   const bytes = new Blob(['image-bytes'], { type: 'image/webp' })
   const cacheWorker = await ModuleWorkerRpcParent.create({ commandMap: {}, url: new URL('assets/cacheWorkerMain.js', import.meta.url).href })

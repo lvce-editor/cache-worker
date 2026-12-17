@@ -68,9 +68,9 @@ test('keeps extension cache operations isolated while preserving Blob data and h
           cacheStorage.set(cacheName, cache)
         }
         return {
-          match: async (request: string): Promise<Response | undefined> => cache?.get(request)?.clone(),
+          match: async (request: string): Promise<Response | undefined> => cache.get(request)?.clone(),
           put: async (request: string, response: Response): Promise<void> => {
-            cache?.set(request, response.clone())
+            cache.set(request, response.clone())
           },
         }
       },
@@ -95,7 +95,7 @@ test('keeps extension cache operations isolated while preserving Blob data and h
     expect(new Blob([item.body], { type: item.headers['content-type'] }).type).toBe('image/webp')
     expect(new TextDecoder().decode(item.body)).toBe('image-bytes')
     expect(item.headers['x-image-width']).toBe('120')
-    await expect(firstRpc.invoke('Cache.getCacheStorageItem', key)).rejects.toThrow()
+    await expect(firstRpc.invoke('Cache.getCacheStorageItem', key)).rejects.toThrow('Unsupported extension cache command: Cache.getCacheStorageItem')
   } finally {
     await Promise.all([firstRpc.dispose(), secondRpc.dispose()])
     for (const channel of channels) {
