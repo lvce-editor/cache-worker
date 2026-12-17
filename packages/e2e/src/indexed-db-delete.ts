@@ -1,6 +1,6 @@
 export const test = async (): Promise<void> => {
   const { assertEqual, deleteDatabase, ModuleWorkerRpcParent } = await import('./_helpers.ts')
-  const databaseName = `cache-worker-${crypto.randomUUID()}`
+  const databaseName = 'cache-worker-e2e-indexed-db-delete'
   let cacheWorker
   let reopened
   try {

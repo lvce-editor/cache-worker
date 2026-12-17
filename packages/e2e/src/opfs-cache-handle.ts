@@ -13,7 +13,7 @@ interface SyncFileHandle extends FileSystemFileHandle {
 
 export const test = async (): Promise<void> => {
   const { assertEqual, ModuleWorkerRpcParent } = await import('./_helpers.ts')
-  const namespace = `test-${crypto.randomUUID()}`
+  const namespace = 'test-e2e-opfs-cache-handle'
   const rpc = await ModuleWorkerRpcParent.create({ commandMap: {}, url: new URL('assets/cacheWorkerMain.js', import.meta.url).href })
   let access: SyncHandle | undefined
   let second: SyncHandle | undefined

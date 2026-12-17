@@ -1,7 +1,7 @@
 export const test = async (): Promise<void> => {
   const { openDB } = await import('idb')
   const { assertEqual, deleteDatabase, ModuleWorkerRpcParent } = await import('./_helpers.ts')
-  const databaseName = `cache-worker-${crypto.randomUUID()}`
+  const databaseName = 'cache-worker-e2e-indexed-db'
   const isChromium = navigator.userAgent.includes('Chrome/')
   const database = await openDB(databaseName, 1, {
     upgrade(
@@ -27,7 +27,7 @@ export const test = async (): Promise<void> => {
       return
     }
     const root = await navigator.storage.getDirectory()
-    const handleName = `handle-${crypto.randomUUID()}`
+    const handleName = 'handle-e2e-indexed-db'
     const handle = await root.getFileHandle(handleName, { create: true })
     try {
       await cacheWorker.invoke('IndexedDb.addIndexedDbFileHandle', 'file', handle, databaseName)
