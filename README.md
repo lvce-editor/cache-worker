@@ -67,3 +67,7 @@ fall back to uncached reads. Cache-worker itself opens no access handles. The
 client remains responsible for size limits, its on-disk format, corruption
 validation, invalidation and crash recovery. This command does not authenticate
 extensions or isolate mutually untrusted code within an origin.
+
+## Bundled dependencies
+
+The published worker inlines third-party npm packages such as idb, so dependency scanners cannot see them in `package.json`. `npm run build` writes a CycloneDX SBOM of every bundled package to `bundled-dependencies.cdx.json` next to `cacheWorkerMain.js` in the published package, and the weekly `audit` workflow scans it with [osv-scanner](https://github.com/google/osv-scanner).

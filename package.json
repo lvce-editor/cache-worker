@@ -14,7 +14,7 @@
     "e2e:firefox:headless": "npm run e2e:firefox:headless --workspace=packages/e2e",
     "e2e:headless": "npm run e2e:headless --workspace=packages/e2e --",
     "lint": "eslint . && prettier --check . && knip --no-config-hints",
-    "test": "npm test --workspace=packages/cache-worker --",
+    "test": "npm test --workspace=packages/build && npm test --workspace=packages/cache-worker --",
     "type-check": "tsc -b"
   },
   "devDependencies": {

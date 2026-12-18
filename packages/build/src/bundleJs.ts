@@ -23,14 +23,17 @@ const options: RollupOptions = {
   ],
 }
 
-export const bundleJs = async (input: string, file: string): Promise<void> => {
+/**
+ * Bundles one entry point and returns the ids of all modules whose code ended up in the output.
+ */
+export const bundleJs = async (input: string, file: string): Promise<readonly string[]> => {
   const bundle = await rollup({
     ...options,
     input,
   })
 
   try {
-    await bundle.write({
+    const { output } = await bundle.write({
       file,
       format: 'es',
       freeze: false,
@@ -39,6 +42,17 @@ export const bundleJs = async (input: string, file: string): Promise<void> => {
         objectShorthand: true,
       },
     })
+    const moduleIds: string[] = []
+    for (const item of output) {
+      if (item.type === 'chunk') {
+        for (const [moduleId, renderedModule] of Object.entries(item.modules)) {
+          if (renderedModule.renderedLength > 0) {
+            moduleIds.push(moduleId)
+          }
+        }
+      }
+    }
+    return moduleIds
   } finally {
     await bundle.close()
   }
