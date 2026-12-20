@@ -16,7 +16,8 @@ fi
 
 update_dependencies() {
   echo "updating dependencies in $(pwd)..."
-  ncu -u -x @types/node -x @babel/preset-typescript -x typescript
+  ncu -u --cooldown 7 --reject "@lvce-editor/*" -x @types/node -x @babel/preset-typescript -x typescript &&
+  ncu -u --filter "@lvce-editor/*"
 }
 
 update_dependencies
