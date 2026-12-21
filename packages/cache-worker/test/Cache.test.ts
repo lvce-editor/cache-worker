@@ -68,8 +68,8 @@ test('cache items preserve binary bodies and headers in the selected storage buc
     const bytes = Uint8Array.of(0, 255, 128, 65)
     expect(
       await Cache.setCacheStorageItem('/readme', bytes, 'extensions', { 'Content-Type': 'application/octet-stream' }, 'extension-cache', options),
-    ).toEqual({ success: true })
-    expect(await Cache.getCacheStorageItem('/readme', 'extensions', 'extension-cache', options)).toEqual({
+    ).toStrictEqual({ success: true })
+    expect(await Cache.getCacheStorageItem('/readme', 'extensions', 'extension-cache', options)).toStrictEqual({
       body: bytes.buffer,
       headers: { 'content-type': 'application/octet-stream' },
       status: 200,
@@ -77,7 +77,7 @@ test('cache items preserve binary bodies and headers in the selected storage buc
     })
     expect(await Cache.getCacheStorageItem('/readme', 'extensions', 'other-bucket', options)).toBeNull()
     expect(await Cache.getCacheStorageItem('/readme', 'other-cache', 'extension-cache', options)).toBeNull()
-    expect(opened[0]).toEqual({ bucketName: 'extension-cache', options })
+    expect(opened[0]).toStrictEqual({ bucketName: 'extension-cache', options })
   })
 })
 
@@ -95,7 +95,7 @@ test('cache write failures are returned as error values', async (): Promise<void
       },
     },
     async () => {
-      expect(await Cache.setCacheStorageItem('/readme', 'text')).toEqual({
+      expect(await Cache.setCacheStorageItem('/readme', 'text')).toStrictEqual({
         errorCode: 'CACHE_STORAGE_WRITE_FAILED',
         errorMessage: 'quota exceeded',
         success: false,
@@ -113,7 +113,7 @@ test('cache write failures are returned as error values', async (): Promise<void
       },
     },
     async () => {
-      expect(await Cache.setCacheStorageItem('/readme', 'text', 'extensions', {}, 'extension-cache')).toEqual({
+      expect(await Cache.setCacheStorageItem('/readme', 'text', 'extensions', {}, 'extension-cache')).toStrictEqual({
         errorCode: 'CACHE_STORAGE_WRITE_FAILED',
         errorMessage: 'bucket unavailable',
         success: false,
@@ -144,12 +144,12 @@ test('JSON cache items round trip JSON values and distinguish null from a miss',
     async () => {
       const values: readonly unknown[] = [{ nested: [true, 3, null], title: 'café ☕' }, ['array', 2], 'text', 42, false, null]
       for (const [index, value] of values.entries()) {
-        expect(await Cache.setCacheStorageJsonItem(`/json/${index}`, value)).toEqual({ success: true })
+        expect(await Cache.setCacheStorageJsonItem(`/json/${index}`, value)).toStrictEqual({ success: true })
         expect(entries.get(`/json/${index}`)?.headers.get('content-type')).toBe('application/json')
         const response = entries.get(`/json/${index}`)
         const body = await response?.clone().arrayBuffer()
         expect(response?.headers.get('content-length')).toBe(String(body?.byteLength))
-        expect(await Cache.getCacheStorageJsonItem(`/json/${index}`)).toEqual({ value })
+        expect(await Cache.getCacheStorageJsonItem(`/json/${index}`)).toStrictEqual({ value })
       }
       expect(await Cache.getCacheStorageJsonItem('/missing')).toBeNull()
     },
@@ -178,7 +178,7 @@ test('JSON cache reads reject malformed JSON and writes report serialization fai
     async () => {
       entries.set('/invalid', new Response('{'))
       await expect(Cache.getCacheStorageJsonItem('/invalid')).rejects.toThrow(SyntaxError)
-      expect(await Cache.setCacheStorageJsonItem('/undefined', undefined)).toEqual({
+      expect(await Cache.setCacheStorageJsonItem('/undefined', undefined)).toStrictEqual({
         errorCode: 'CACHE_STORAGE_WRITE_FAILED',
         errorMessage: 'Value is not JSON serializable',
         success: false,

@@ -18,7 +18,7 @@
     "type-check": "tsc -b"
   },
   "devDependencies": {
-    "@lvce-editor/eslint-config": "^19.4.0",
+    "@lvce-editor/eslint-config": "^20.0.1",
     "@types/node": "^26.0.1",
     "esbuild": "^0.28.2",
     "eslint": "^10.11.0",
