@@ -90,7 +90,7 @@ test('keeps extension cache operations isolated while preserving Blob data and h
     await firstRpc.invoke('ExtensionsCache.setCacheStorageItem', key, blob, { 'Content-Type': blob.type, 'X-Image-Width': '120' })
     expect(cacheStorage.has('lvce-extension-first.extension')).toBe(true)
     expect(await secondRpc.invoke('ExtensionsCache.getCacheStorageItem', key)).toBeNull()
-    expect(openedCacheNames).toEqual(['lvce-extension-first.extension', 'lvce-extension-second.extension'])
+    expect(openedCacheNames).toStrictEqual(['lvce-extension-first.extension', 'lvce-extension-second.extension'])
     const item = await firstRpc.invoke('ExtensionsCache.getCacheStorageItem', key)
     expect(new Blob([item.body], { type: item.headers['content-type'] }).type).toBe('image/webp')
     expect(new TextDecoder().decode(item.body)).toBe('image-bytes')

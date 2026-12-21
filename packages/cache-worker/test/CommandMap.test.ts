@@ -2,7 +2,7 @@ import { expect, test } from '@jest/globals'
 import { commandMap } from '../src/parts/CommandMap/CommandMap.ts'
 
 test('registers the documented storage commands for worker RPC', (): void => {
-  expect(Object.keys(commandMap).toSorted((left, right) => left.localeCompare(right))).toEqual([
+  expect(Object.keys(commandMap).toSorted((left, right) => left.localeCompare(right))).toStrictEqual([
     'Cache.getCacheStorageItem',
     'Cache.getCacheStorageJsonItem',
     'Cache.removeCacheStorageItem',
