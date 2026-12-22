@@ -5,13 +5,14 @@ on:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 jobs:
   create-release:
     name: create-release
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     outputs:
       version: ${{ steps.release-version.outputs.version }}
     steps:
@@ -29,6 +30,8 @@ jobs:
   build-release:
     name: build-release
     needs: create-release
+    permissions:
+      contents: read
     strategy:
       fail-fast: true
       max-parallel: 1
@@ -37,9 +40,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       RG_VERSION: ${{ needs.create-release.outputs.version }}
-    permissions:
-      contents: write
-      id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -62,12 +62,37 @@ jobs:
       - run: npm run type-check
       - run: npm run build
       - run: npm run lint
-      - name: Publish package to npm
+      - name: Upload package artifact
         if: matrix.os == 'ubuntu-24.04'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: dist
+          path: ./.tmp/dist
+          include-hidden-files: true
+          if-no-files-found: error
+
+  publish-release:
+    name: publish-release
+    needs: [create-release, build-release]
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      id-token: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download package artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --name dist --dir ./.tmp/dist
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+      - name: Publish package to npm
         run: npm publish --access public --provenance
         working-directory: ./.tmp/dist
       - name: Publish GitHub release
-        if: matrix.os == 'ubuntu-24.04'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release edit "${{ needs.create-release.outputs.version }}" --draft=false
